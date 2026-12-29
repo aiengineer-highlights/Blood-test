@@ -13,7 +13,6 @@ jobs:
       contains(github.event.comment.body, '/opencode')
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
       contents: write
       pull-requests: write
       issues: write
@@ -23,13 +22,22 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 1
-          persist-credentials: false
+
+      - name: Install OpenCode
+        run: npm install -g opencode-ai
 
       - name: Run OpenCode
-        uses: anomalyco/opencode/github@latest
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AWS_BEARER_TOKEN_BEDROCK: ${{ secrets.AWS_BEARER_TOKEN_BEDROCK }}
           AWS_REGION: us-east-1
-        with:
-          model: google/gemini-2.5-flash
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          REPO: ${{ github.repository }}
+        run: |
+          git config user.name "opencode-bot"
+          git config user.email "opencode-bot@users.noreply.github.com"
+          opencode run --standalone --auto -m google/gemini-2.5-flash "You are running in GitHub Actions for repository $REPO. Issue #$ISSUE_NUMBER: '$ISSUE_TITLE'. Issue body: $ISSUE_BODY. User comment: $COMMENT_BODY. Carry out the requested change, create a branch, commit and push it, open a pull request referencing #$ISSUE_NUMBER with 'gh pr create', and post a summary comment on issue #$ISSUE_NUMBER with 'gh issue comment'."
