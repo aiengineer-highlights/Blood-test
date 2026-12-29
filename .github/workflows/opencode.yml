@@ -33,6 +33,6 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AWS_BEARER_TOKEN_BEDROCK: ${{ secrets.AWS_BEARER_TOKEN_BEDROCK }}
           AWS_REGION: us-east-1
-          MODEL: bedrock-mantle/qwen.qwen3-32b
+          MODEL: amazon-bedrock/qwen.qwen3-32b-v1:0
           SHARE: "false"
         run: opencode github run
