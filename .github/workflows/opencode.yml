@@ -40,4 +40,4 @@ jobs:
         run: |
           git config user.name "opencode-bot"
           git config user.email "opencode-bot@users.noreply.github.com"
-          opencode run --print-logs --log-level DEBUG --auto -m google/gemini-2.5-flash "You are running in GitHub Actions for repository $REPO. Issue #$ISSUE_NUMBER: '$ISSUE_TITLE'. Issue body: $ISSUE_BODY. User comment: $COMMENT_BODY. Carry out the requested change, create a branch, commit and push it, open a pull request referencing #$ISSUE_NUMBER with 'gh pr create', and post a summary comment on issue #$ISSUE_NUMBER with 'gh issue comment'."
+          opencode run --print-logs --log-level DEBUG --auto -m google/gemini-2.5-flash-lite "You are running in GitHub Actions for repository $REPO. Issue #$ISSUE_NUMBER: '$ISSUE_TITLE'. Issue body: $ISSUE_BODY. User comment: $COMMENT_BODY. Carry out the requested change, create a branch, commit and push it, open a pull request referencing #$ISSUE_NUMBER with 'gh pr create', and post a summary comment on issue #$ISSUE_NUMBER with 'gh issue comment'."
