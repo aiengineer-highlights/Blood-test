@@ -14,32 +14,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write
-      pull-requests: write
-      issues: write
+      id-token: write
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 1
+          persist-credentials: false
 
-      - name: Install OpenCode
-        run: npm install -g opencode-ai
+      - name: Install OpenCode v1
+        run: npm install -g opencode-ai@1.19.6
 
-      - name: Run OpenCode
+      - name: Run OpenCode Agent
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AWS_BEARER_TOKEN_BEDROCK: ${{ secrets.AWS_BEARER_TOKEN_BEDROCK }}
           AWS_REGION: us-east-1
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
-          COMMENT_BODY: ${{ github.event.comment.body }}
-          REPO: ${{ github.repository }}
-        run: |
-          git config user.name "opencode-bot"
-          git config user.email "opencode-bot@users.noreply.github.com"
-          opencode run --print-logs --log-level DEBUG --auto -m google/gemini-helium "You are running in GitHub Actions for repository $REPO. Issue #$ISSUE_NUMBER: '$ISSUE_TITLE'. Issue body: $ISSUE_BODY. User comment: $COMMENT_BODY. Carry out the requested change, create a branch, commit and push it, open a pull request referencing #$ISSUE_NUMBER with 'gh pr create', and post a summary comment on issue #$ISSUE_NUMBER with 'gh issue comment'."
+          MODEL: google/gemini-helium
+          SHARE: "false"
+        run: opencode github run
